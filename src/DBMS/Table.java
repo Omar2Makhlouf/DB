@@ -178,4 +178,32 @@ public class Table implements Serializable
 	public void removeLastTrace(){
 		trace.remove(trace.size()-1);
 	}
+	
+	
+	
+	public ArrayList<String[]> getRecordsFromTrace (int page){
+		ArrayList<String[]> res =new ArrayList<String[]>();
+		for (int i=1;i<trace.size();i++){
+			String s= trace.get(i);
+			String fW = s.split(" ")[0];
+			if (fW.equalsIgnoreCase("Inserted:")){
+				int p = Integer.parseInt(s.split("at page number:")[1].split(",")[0].trim());
+	            if (p == page) {
+	                String recordStr = s.split("\\[")[1].split("\\]")[0];
+	                String[] record = recordStr.split(", ");
+	                res.add(record);
+	            }
+			}
+		}
+		return res;
+	}
+	
+	public int getRecordNum (String[] record){
+		String r= Arrays.toString(record);
+		for(String s : trace){
+			if (s.startsWith("Inserted:")&&s.contains(r))
+				return Integer.parseInt(s.split("at page number:")[1].split(",")[0].trim());
+		}
+		return -1;
+	}
 }
