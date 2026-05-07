@@ -67,11 +67,45 @@ public class DBApp
 	}
 	
 	public static ArrayList<String []> validateRecords(String tableName){
-		return null;
+		Table t=FileManager.loadTable(tableName);
+		ArrayList<Integer> pageN=new ArrayList<Integer>();
+		ArrayList<String[]> pages = new ArrayList<String[]>();
+		for (int i=0;i<t.getPageCount();i++){
+			Page p = FileManager.loadTablePage(tableName, i);
+			if (p==null){
+				pageN.add(i);
+			}
+		}
+		for (int n : pageN){
+			ArrayList<String[]>pageR=t.getRecordsFromTrace(n);
+			pages.addAll(pageR);
+		}
+		String trace="Validating records: " + pages.size() + " records missing.";
+		t.addTrace(trace);
+		FileManager.storeTable(tableName, t);
+		
+		return pages;
 	}
 	
 	public static void recoverRecords(String tableName, ArrayList<String[]> missing){
-		
+		Table t =FileManager.loadTable(tableName);
+		ArrayList<Integer> pages =new ArrayList<Integer>();
+		for(int i=0;i<t.getPageCount();i++){
+			Page p=FileManager.loadTablePage(tableName, i);
+			if (p==null)
+				pages.add(i);
+		}
+		for (int n:pages){
+			Page p=new Page();
+			for (String[] record: missing){
+				if(n==t.getRecordNum(record))
+					p.insert(record);
+			}
+			FileManager.storeTablePage(tableName, n, p);
+		}
+	    t.addTrace("Recovering " + missing.size() + " records in pages: " + pages + ".");
+	    FileManager.storeTable(tableName, t);
+
 	}
 	
 	public static void createBitMapIndex(String tableName, String colName){
